@@ -1,0 +1,18 @@
+PERBAIKAN SIKAP: CARI KEGIATAN LANGSUNG
+
+Ekstrak ZIP. Unggah index.html, sw.js, dan folder assets ke folder utama repository SIKAP (lckh-kua), bukan repository website KUA.
+File assets/js/01-kegiatan-dan-laporan.js harus menimpa file lama pada lokasi yang sama.
+Commit, tunggu GitHub Pages selesai, lalu tutup dan buka kembali aplikasi. Jika tampilan lama masih ada, muat ulang Ctrl+F5.
+Tidak perlu SQL atau perubahan Supabase.
+
+Pegawai langsung mencari dan memilih kegiatan sesuai jabatan, tanpa memilih fungsi dan layanan terlebih dahulu.
+Daftar awal menampilkan 30 kegiatan; tombol Tampilkan lebih banyak tersedia.
+Klasifikasi fungsi, layanan, dan kode standar otomatis mengikuti kegiatan terpilih.
+Pencarian mencakup nama kegiatan, uraian, layanan, fungsi, output dan bukti.
+Favorit, penugasan rangkap, salin kegiatan, edit dan mode manual dipertahankan.
+Mode manual tetap membutuhkan klasifikasi fungsi karena tidak mengambil data dari master.
+
+VALIDASI
+Lulus pemeriksaan sintaks serta uji pencarian lintas fungsi, pembatasan jabatan,
+pemilihan langsung, klasifikasi otomatis, dan validasi pilihan saat simpan.
+Belum diuji langsung melalui browser atau penyimpanan ke Supabase aktif.

@@ -147,8 +147,7 @@ function sikapPilihanLayanan(role,category){
 }
 function sikapKegiatanTerpilih(item){
  return MASTER.includes(item)&&sikapPeranTersedia().includes(V('frole'))
-  &&sikapCocokJabatan(item,V('frole'))&&item.category===V('fFunction')
-  &&sikapKunciLayanan(item)===V('fservice');
+  &&sikapCocokJabatan(item,V('frole'));
 }
 function entry(){
  const edit=db.entries.find(x=>x.id===state.editId),draft=!edit?state.copyDraft:null;
@@ -166,7 +165,7 @@ function entry(){
   }
   if(!functions.some(([key])=>key===state.functionFilter))state.functionFilter='';
   if(!sikapPilihanLayanan(role,state.functionFilter).has(state.service))state.service='';
-  if(!allowed.includes(state.selected)||state.selected.category!==state.functionFilter||sikapKunciLayanan(state.selected)!==state.service)state.selected=null;
+  if(!allowed.includes(state.selected))state.selected=null;
   sikapMasterTerkunci=Boolean(state.selected);
  }
  E('content').innerHTML=`<section class="panel" style="margin-top:0"><div class="section-head"><h2>${edit?'Edit Kegiatan':'Catat Kegiatan Baru'}</h2></div>
@@ -179,12 +178,9 @@ function entry(){
  ${(edit?[role]:roles).map(key=>`<option value="${h(key)}" ${key===role?'selected':''}>${h(key)}</option>`).join('')||'<option value="">Jabatan belum tersedia</option>'}</select></div>
  <div class="field"><label for="fdate">Tanggal kegiatan *</label><input type="date" id="fdate" required value="${h(edit?.date||draft?.date||today())}"></div>
  ${!edit&&sikapTugasRangkapStatus?'<p class="full mini muted">Penugasan rangkap belum dimuat. Gunakan Muat Ulang untuk mencoba kembali.</p>':''}
- ${mode==='master'?`${edit?'':`<div class="field full"><label for="fFunction">Fungsi KUA *</label><select id="fFunction" required onchange="sikapFungsiBerubah(this.value)" ${functions.length?'':'disabled'}><option value="">${functions.length?'Pilih fungsi':'Belum ada fungsi untuk jabatan ini'}</option>${functions.map(([key,label])=>`<option value="${key}" ${key===state.functionFilter?'selected':''}>${key} · ${h(label)}</option>`).join('')}</select></div>
- <div class="field full" id="sikapServiceFilter"><label for="fservice">Layanan *</label><select id="fservice" required onchange="sikapLayananBerubah(this.value)"></select></div>
- <div class="field full" id="sikapActivitySearch"><label for="activitySearch">Cari kegiatan</label><input class="search" id="activitySearch" type="search" placeholder="Cari dalam layanan yang dipilih" value="${h(state.activityQuery)}" oninput="sikapCariKegiatanBerubah()"><button type="button" class="tinybtn" onclick="sikapSaringFavorit(this)">${state.showFavorites?'Semua kegiatan':'☆ Kegiatan favorit'}</button></div>`}<div class="field full"><label>${edit?'Uraian kegiatan':'Pilih uraian kegiatan *'}</label><div class="actions" style="margin:8px 0"><button type="button" id="sikapGantiPilihanBtn" class="btn alt" style="display:none" onclick="sikapGantiPilihan()">↻ Ganti Kegiatan</button></div><div id="results" class="result"></div></div><div class="full" id="autoArea"></div><div class="field full" id="sikapMasterOutputField" ${edit||state.selected?'':'hidden'}><label for="foutput">Output kegiatan *</label><input id="foutput" ${edit||state.selected?'required':'disabled'} value="${h(edit?.output||draft?.output||state.selected?.output||'')}" placeholder="Isi hasil nyata kegiatan"></div>${edit?`<div class="field full"><label for="fevidence">Jenis bukti dukung</label><input id="fevidence" value="${h(edit.evidence||'')}" placeholder="Bukti kegiatan"></div>`:""}`:`<div class="field full"><label for="fcategory">Fungsi KUA *</label><select id="fcategory" required ${edit?'disabled':''}>${edit?`<option value="${h(edit.category)}">${h(FUNCTIONS9[edit.category]||edit.category)}</option>`:`<option value="">Pilih fungsi</option>${functions.map(([k,v])=>`<option value="${k}" ${k===manualCategory?'selected':''}>${k} · ${h(v)}</option>`).join('')}`}</select></div><div class="field full"><label>Uraian kegiatan manual *</label><textarea id="fdetail" rows="3" required placeholder="Tuliskan pekerjaan yang benar-benar dikerjakan">${h(edit?.detail||draft?.detail||'')}</textarea></div><div class="field full"><label>Output kegiatan *</label><input id="foutput" required placeholder="Hasil nyata dari kegiatan" value="${h(edit?.output||draft?.output||'')}"></div><div class="field full"><label>Jenis bukti dukung</label><input id="fevidence" placeholder="Contoh: Notulen, dokumentasi foto, daftar hadir" value="${h(edit?.evidence||draft?.evidence||'')}"></div>`}<div class="field"><label>Volume realisasi *</label><input id="fvolume" type="number" inputmode="decimal" min="0.01" max="9999999999.99" step="0.01" required value="${h(edit?.volume||draft?.volume||1)}"></div><div class="field"><label for="funitSelect">Satuan *</label><select id="funitSelect" required onchange="sikapSatuanBerubah()">${sikapOpsiSatuan(edit?.unit||draft?.unit||'Layanan')}</select><input id="funitManual" aria-label="Isi satuan lainnya" placeholder="Ketik satuan lainnya" style="margin-top:8px;${sikapSatuanLain(edit?.unit||draft?.unit||'Layanan')?'':'display:none;'}" value="${h(sikapSatuanLain(edit?.unit||draft?.unit||'Layanan'))}"></div><div class="field full"><label>Keterangan (opsional)</label><textarea id="fnote" rows="2" placeholder="Informasi tambahan">${h(edit?.note||draft?.note||'')}</textarea></div><div class="full actions"><button class="btn" type="submit">✓ ${edit?'Simpan Perubahan':'Simpan LCKH'}</button><button class="btn ghost" type="button" onclick="go('history')">Batal</button></div></div></form></section>`;if(mode==='master'){
+ ${mode==='master'?`${edit?'':`<div class="field full" id="sikapActivitySearch"><label for="activitySearch">Cari kegiatan</label><input class="search" id="activitySearch" type="search" placeholder="Ketik kegiatan, misalnya pemeriksaan, surat, atau laporan" value="${h(state.activityQuery)}" oninput="sikapCariKegiatanBerubah()"><button type="button" class="tinybtn" onclick="sikapSaringFavorit(this)">${state.showFavorites?'Semua kegiatan':'☆ Kegiatan favorit'}</button></div>`}<div class="field full"><label>${edit?'Uraian kegiatan':'Pilih uraian kegiatan *'}</label><div class="actions" style="margin:8px 0"><button type="button" id="sikapGantiPilihanBtn" class="btn alt" style="display:none" onclick="sikapGantiPilihan()">↻ Ganti Kegiatan</button></div><div id="results" class="result"></div></div><div class="full" id="autoArea"></div><div class="field full" id="sikapMasterOutputField" ${edit||state.selected?'':'hidden'}><label for="foutput">Output kegiatan *</label><input id="foutput" ${edit||state.selected?'required':'disabled'} value="${h(edit?.output||draft?.output||state.selected?.output||'')}" placeholder="Isi hasil nyata kegiatan"></div>${edit?`<div class="field full"><label for="fevidence">Jenis bukti dukung</label><input id="fevidence" value="${h(edit.evidence||'')}" placeholder="Bukti kegiatan"></div>`:""}`:`<div class="field full"><label for="fcategory">Fungsi KUA *</label><select id="fcategory" required ${edit?'disabled':''}>${edit?`<option value="${h(edit.category)}">${h(FUNCTIONS9[edit.category]||edit.category)}</option>`:`<option value="">Pilih fungsi</option>${functions.map(([k,v])=>`<option value="${k}" ${k===manualCategory?'selected':''}>${k} · ${h(v)}</option>`).join('')}`}</select></div><div class="field full"><label>Uraian kegiatan manual *</label><textarea id="fdetail" rows="3" required placeholder="Tuliskan pekerjaan yang benar-benar dikerjakan">${h(edit?.detail||draft?.detail||'')}</textarea></div><div class="field full"><label>Output kegiatan *</label><input id="foutput" required placeholder="Hasil nyata dari kegiatan" value="${h(edit?.output||draft?.output||'')}"></div><div class="field full"><label>Jenis bukti dukung</label><input id="fevidence" placeholder="Contoh: Notulen, dokumentasi foto, daftar hadir" value="${h(edit?.evidence||draft?.evidence||'')}"></div>`}<div class="field"><label>Volume realisasi *</label><input id="fvolume" type="number" inputmode="decimal" min="0.01" max="9999999999.99" step="0.01" required value="${h(edit?.volume||draft?.volume||1)}"></div><div class="field"><label for="funitSelect">Satuan *</label><select id="funitSelect" required onchange="sikapSatuanBerubah()">${sikapOpsiSatuan(edit?.unit||draft?.unit||'Layanan')}</select><input id="funitManual" aria-label="Isi satuan lainnya" placeholder="Ketik satuan lainnya" style="margin-top:8px;${sikapSatuanLain(edit?.unit||draft?.unit||'Layanan')?'':'display:none;'}" value="${h(sikapSatuanLain(edit?.unit||draft?.unit||'Layanan'))}"></div><div class="field full"><label>Keterangan (opsional)</label><textarea id="fnote" rows="2" placeholder="Informasi tambahan">${h(edit?.note||draft?.note||'')}</textarea></div><div class="full actions"><button class="btn" type="submit">✓ ${edit?'Simpan Perubahan':'Simpan LCKH'}</button><button class="btn ghost" type="button" onclick="go('history')">Batal</button></div></div></form></section>`;if(mode==='master'){
  if(edit)state.selected=null;
  if(!state.selected)sikapMasterTerkunci=false;
- sikapIsiFilterLayanan();
  updateResults();
 }}
 function setMode(m){state.selectedRole=V('frole')||state.selectedRole;sikapMasterTerkunci=false;state.copyDraft=null;state.mode=m;state.selected=null;state.editId=null;state.activityQuery='';state.service='';state.functionFilter='';state.resultLimit=30;entry()}
@@ -209,13 +205,12 @@ function updateResults(){
  if(edit){
   results.innerHTML=`<div class="info">${h(edit.detail)}</div>`;auto.innerHTML='';return;
  }
- const ready=Boolean(V('fservice'));
- E('sikapActivitySearch').hidden=!ready;
- E('activitySearch').disabled=!ready;
+ const ready=Boolean(sikapMasterJabatan(V('frole')).length);
+ E('sikapActivitySearch').hidden=false;
+ E('activitySearch').disabled=false;
  state.activityQuery=V('activitySearch');
  const role=V('frole'),words=state.activityQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
  const items=ready?sikapMasterJabatan(role).filter(x=>{
-  if(x.category!==V('fFunction')||sikapKunciLayanan(x)!==V('fservice'))return false;
   if(state.showFavorites&&!isFavorite(x))return false;
   const searchable=[x.code,x.service,FUNCTIONS9[x.category],x.choice,x.detail,x.output,x.evidence].join(' ').toLowerCase();
   return words.every(word=>searchable.includes(word));
@@ -224,7 +219,7 @@ function updateResults(){
  results.innerHTML=items.length?`<p class="mini muted" role="status">${items.length} kegiatan ditemukan</p>`+items.slice(0,limit).map(x=>
   `<button type="button" onclick="pick(${MASTER.indexOf(x)})"><b>${isFavorite(x)?'★ ':''}${h(x.choice)}</b><small>${h(x.category)} · ${h(sikapNamaKelompok(x))} · ${h(x.role)}</small></button>`
  ).join('')+(items.length>limit?`<button type="button" onclick="state.resultLimit=${limit+30};updateResults()">Tampilkan lebih banyak kegiatan</button>`:'')
- :`<div class="empty">${ready?'Tidak ada kegiatan yang cocok.':'Pilih fungsi dan layanan untuk melihat kegiatan.'}</div>`;
+ :`<div class="empty">${ready?'Tidak ada kegiatan yang cocok.':'Belum ada master kegiatan untuk jabatan ini. Hubungi admin.'}</div>`;
  const selected=state.selected;
  auto.innerHTML=selected?`<div class="autofill"><div class="pill">${h(selected.category)} · ${h(sikapNamaKelompok(selected))}</div><button class="tinybtn" type="button" style="margin:8px 0" onclick="toggleFavoriteSelected()">${isFavorite(selected)?'★ Hapus Favorit':'☆ Jadikan Favorit'}</button><b>URAIAN KEGIATAN</b><p>${h(selected.detail)}</p></div>`:'';
  sikapTampilkanPilihan();
@@ -254,7 +249,7 @@ function sikapSaringFavorit(button){
  button.textContent=state.showFavorites?'☆ Semua Kegiatan':'☆ Kegiatan Favorit';
  sikapBukaDaftarKegiatan();
 }
-function pick(i){if(!sikapKegiatanTerpilih(MASTER[i]))return;state.selected=MASTER[i];sikapMasterTerkunci=true;updateResults();return true;}
+function pick(i){if(!sikapKegiatanTerpilih(MASTER[i]))return;state.selected=MASTER[i];state.functionFilter=state.selected.category;state.service=sikapKunciLayanan(state.selected);sikapMasterTerkunci=true;updateResults();return true;}
 const SIKAP_PILIHAN_SATUAN=['Layanan','Berkas','Dokumen','Kegiatan','Data','Laporan','Orang','Surat'];
 function sikapSatuanLain(unit){const t=String(unit||'').trim();return t&&!SIKAP_PILIHAN_SATUAN.includes(t)?t:'';}
 function sikapOpsiSatuan(unit){const val=String(unit||'Layanan').trim();return SIKAP_PILIHAN_SATUAN.map(u=>`<option value="${h(u)}" ${u===val?'selected':''}>${h(u)}</option>`).join('')+`<option value="__manual__" ${sikapSatuanLain(val)?'selected':''}>Lainnya (isi manual)</option>`;}
