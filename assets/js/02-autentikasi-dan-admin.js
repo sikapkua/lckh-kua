@@ -324,7 +324,7 @@ function s95renderRows(){
  const tbody=s67id('s95body'),q=(s67id('s95filter')?.value||'').trim().toLowerCase(),status=s67id('s95statusfilter')?.value||'all',size=Number(s67id('s95size')?.value||10);
  const rows=s95allProfiles.filter(p=>[p.nama,p.nip_id,p.jabatan].join(' ').toLowerCase().includes(q)&&(status==='all'||(status==='active'?!!p.aktif:!p.aktif)));
  const pages=Math.max(1,Math.ceil(rows.length/size));s95page=Math.min(s95page,pages);
- tbody.innerHTML=rows.length?rows.slice((s95page-1)*size,s95page*size).map(p=>{const a=s95counts.get(p.user_id),role=s953roles.get(p.user_id),label=role==='admin_kua'?'Admin KUA':role==='pegawai'?'Pegawai':role||'Belum dapat dibaca';return `<tr><td>${h(p.nama||'-')}</td><td>${h(p.nip_id||'-')}</td><td>${h(p.jabatan||'-')}</td><td>${h(label)}</td><td>${p.aktif?'Aktif':'Tidak aktif'}</td><td>${a?.count||0}</td><td>${a?.days.size||0}</td><td>${s953trusted&&role==='pegawai'?`<button type="button" class="tinybtn" data-s953-user="${h(p.user_id)}">Lihat LCKH</button> <button type="button" class="tinybtn" data-s95-edit-user="${h(p.user_id)}">Edit Identitas</button>`:'—'}</td></tr>`}).join(''):'<tr><td colspan="8" class="empty">Tidak ada pegawai yang cocok.</td></tr>';
+ tbody.innerHTML=rows.length?rows.slice((s95page-1)*size,s95page*size).map(p=>{const a=s95counts.get(p.user_id),role=s953roles.get(p.user_id),label=role==='admin_kua'?'Admin KUA':role==='pegawai'?'Pegawai':role||'Belum dapat dibaca';return `<tr><td>${h(p.nama||'-')}</td><td>${h(p.nip_id||'-')}</td><td>${h(p.jabatan||'-')}</td><td>${h(label)}</td><td>${p.aktif?'Aktif':'Tidak aktif'}</td><td>${a?.count||0}</td><td>${a?.days.size||0}</td><td>${s953trusted&&role==='pegawai'?`<button type="button" class="tinybtn" data-s953-user="${h(p.user_id)}">Lihat LCKH</button> <button type="button" class="tinybtn" data-s95-edit-user="${h(p.user_id)}">Edit Identitas</button> ${p.aktif&&p.user_id!==s67currentUser?`<button type="button" class="tinybtn" onclick="sikapResetPassword('${h(p.user_id)}')">Reset Password</button>`:''}`:'—'}</td></tr>`}).join(''):'<tr><td colspan="8" class="empty">Tidak ada pegawai yang cocok.</td></tr>';
  s67id('s95paging').innerHTML=`<span class="mini">${rows.length} pengguna · Halaman ${s95page}/${pages}</span><button type="button" data-s95-dir="-1" ${s95page===1?'disabled':''}>←</button><button type="button" data-s95-dir="1" ${s95page===pages?'disabled':''}>→</button>`;
 }
 let s95busy=false;
@@ -505,7 +505,7 @@ function s96groupRender(){
  const parts=[...s96kuas.map(k=>({key:k.id,name:k.nama,users:users.filter(p=>p.kua_id===k.id&&s96roles.get(p.user_id)!=='super_admin')})),{key:'system',name:'Administrasi Sistem',users:users.filter(p=>!p.kua_id||s96roles.get(p.user_id)==='super_admin')}];
  const groups=parts.filter(g=>g.users.length||(!q&&g.key!=='system'));
  s67id('s96groups').innerHTML=groups.map(g=>{const total=g.users.length,pages=Math.max(1,Math.ceil(total/size)),page=Math.min(s96pages.get(g.key)||1,pages);s96pages.set(g.key,page);const rows=g.users.slice((page-1)*size,page*size);
- return `<details class="panel sikap-compact" style="margin:9px 0" ${q?'open':''}><summary>▣ ${h(g.name)} <span class="pill">${total} pengguna</span></summary><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Nama</th><th>NIP/ID</th><th>Jabatan</th><th>Peran</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>${rows.length?rows.map(p=>{const role=s96roles.get(p.user_id),self=p.user_id===s67currentUser;const can=role!=='super_admin'&&!self&&p.aktif&&p.kua_id&&!p.wajib_ganti_sandi;return `<tr><td>${h(p.nama)}</td><td>${h(p.nip_id)}</td><td>${h(p.jabatan||'-')}</td><td>${h(role||'-')}</td><td>${p.aktif?'Aktif':'Nonaktif'}${p.wajib_ganti_sandi?' · Sandi pertama':''}</td><td>${can?`<button class="tinybtn" data-s96uid="${h(p.user_id)}" data-s96to="${role==='pegawai'?'admin_kua':'pegawai'}">${role==='pegawai'?'Tetapkan Admin KUA':'Jadikan Pegawai'}</button>`:'—'}</td></tr>`}).join(''):'<tr><td colspan="6">Belum ada pengguna.</td></tr>'}</tbody></table></div><div class="sikap-pages"><span class="mini">Halaman ${page} / ${pages}</span><button type="button" data-s96-page="${h(g.key)}" data-dir="-1" ${page===1?'disabled':''}>←</button><button type="button" data-s96-page="${h(g.key)}" data-dir="1" ${page===pages?'disabled':''}>→</button></div></details>`}).join('')||'<p class="muted">Tidak ada pengguna yang cocok.</p>';
+ return `<details class="panel sikap-compact" style="margin:9px 0" ${q?'open':''}><summary>▣ ${h(g.name)} <span class="pill">${total} pengguna</span></summary><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Nama</th><th>NIP/ID</th><th>Jabatan</th><th>Peran</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>${rows.length?rows.map(p=>{const role=s96roles.get(p.user_id),self=p.user_id===s67currentUser;const can=role!=='super_admin'&&!self&&p.aktif&&p.kua_id&&!p.wajib_ganti_sandi;return `<tr><td>${h(p.nama)}</td><td>${h(p.nip_id)}</td><td>${h(p.jabatan||'-')}</td><td>${h(role||'-')}</td><td>${p.aktif?'Aktif':'Nonaktif'}${p.wajib_ganti_sandi?' · Sandi pertama':''}</td><td>${can?`<button class="tinybtn" data-s96uid="${h(p.user_id)}" data-s96to="${role==='pegawai'?'admin_kua':'pegawai'}">${role==='pegawai'?'Tetapkan Admin KUA':'Jadikan Pegawai'}</button>`:'—'} ${!self&&p.aktif&&['pegawai','admin_kua'].includes(role)?`<button type="button" class="tinybtn" onclick="sikapResetPassword('${h(p.user_id)}')">Reset Password</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="6">Belum ada pengguna.</td></tr>'}</tbody></table></div><div class="sikap-pages"><span class="mini">Halaman ${page} / ${pages}</span><button type="button" data-s96-page="${h(g.key)}" data-dir="-1" ${page===1?'disabled':''}>←</button><button type="button" data-s96-page="${h(g.key)}" data-dir="1" ${page===pages?'disabled':''}>→</button></div></details>`}).join('')||'<p class="muted">Tidak ada pengguna yang cocok.</p>';
 }
 
 async function s96load(){
@@ -609,3 +609,30 @@ s67id('s67url').value = 'https://fyzighrpchditaidnmtb.supabase.co';
 s67id('s67key').value = 'sb_publishable_bnhClNQ8WI6rPxqhnAB09Q_-Vzhfcu9';
 s67id('s67retryRestore').onclick=()=>{s67id('s67retryRestore').hidden=true;s67id('s67connect').click();};
 s67id('s67connect').click();
+
+let sikapResetBusy=false;
+async function sikapResetPassword(userId){
+ if(sikapResetBusy||!['admin_kua','super_admin'].includes(s95role))return;
+ const rows=s95role==='super_admin'?s96users:s95allProfiles;
+ const target=rows.find(x=>x.user_id===userId);
+ if(!target||userId===s67currentUser||!target.aktif)return;
+ if(!confirm('Reset password '+target.nama+' ('+target.nip_id+')? Akun dan riwayat LCKH tetap dipertahankan. Pengguna wajib mengganti sandi setelah login.'))return;
+ sikapResetBusy=true;
+ const box=document.createElement('dialog');box.style.cssText='max-width:520px;width:calc(100% - 32px);border:1px solid #94a3b8;border-radius:14px;padding:24px';
+ const title=document.createElement('h2');title.textContent='Reset Password';box.append(title);
+ const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Memproses reset untuk '+target.nama+'…';box.append(status);document.body.append(box);box.showModal();
+ box.addEventListener('cancel',e=>{if(sikapResetBusy)e.preventDefault();});
+ try{
+  const {data,error}=await s67client.functions.invoke('sikap-reset-password',{body:{user_id:userId}});
+  if(error){let message='Reset belum berhasil. Pastikan Edge Function sikap-reset-password sudah dipasang.';try{const detail=await error.context?.clone?.().json();message=detail?.error||detail?.message||message;}catch{}throw Error(message);}
+  if(data?.user_id!==userId||!data?.temporary_password)throw Error('Respons belum lengkap. Periksa status akun sebelum mencoba ulang.');
+  status.textContent='Berhasil. Sampaikan sandi sementara ini secara pribadi kepada '+target.nama+'. Pegawai wajib menggantinya setelah login.';
+  const input=document.createElement('input');input.type='text';input.readOnly=true;input.value=data.temporary_password;input.setAttribute('aria-label','Sandi sementara');input.style.cssText='width:100%;padding:12px;font-family:monospace';box.append(input);
+  const copy=document.createElement('button');copy.type='button';copy.className='btn';copy.textContent='Salin sandi sementara';copy.style.marginTop='12px';copy.onclick=async()=>{try{await navigator.clipboard.writeText(input.value);copy.textContent='Sandi tersalin';}catch{input.select();copy.textContent='Pilih dan salin sandi secara manual';}};box.append(copy);
+ }catch(err){status.textContent=err.message||'Reset gagal.';}
+ finally{
+  sikapResetBusy=false;
+  const close=document.createElement('button');close.type='button';close.className='btn alt';close.textContent='Tutup';close.style.margin='12px';close.onclick=()=>{box.querySelectorAll('input').forEach(x=>x.value='');box.close();box.remove();};box.append(close);
+  box.addEventListener('close',()=>box.remove(),{once:true});
+ }
+}
