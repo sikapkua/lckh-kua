@@ -1,18 +1,16 @@
-PERBAIKAN SIKAP: CARI KEGIATAN LANGSUNG
+SIKAP LCKH - DUA CARA MEMILIH KEGIATAN
 
-Ekstrak ZIP. Unggah index.html, sw.js, dan folder assets ke folder utama repository SIKAP (lckh-kua), bukan repository website KUA.
-File assets/js/01-kegiatan-dan-laporan.js harus menimpa file lama pada lokasi yang sama.
-Commit, tunggu GitHub Pages selesai, lalu tutup dan buka kembali aplikasi. Jika tampilan lama masih ada, muat ulang Ctrl+F5.
-Tidak perlu SQL atau perubahan Supabase.
+Ekstrak ZIP. Unggah dan timpa index.html, sw.js, serta folder assets pada folder utama repository SIKAP/lckh-kua. Pertahankan susunan folder assets/js dan assets/css. Jangan unggah ZIP-nya.
+Commit, tunggu GitHub Pages selesai. Tutup lalu buka kembali aplikasi; jika masih lama, Ctrl+F5.
+Tidak perlu SQL atau mengubah Supabase.
+Paket ini mencakup pembaruan pencarian langsung sebelumnya.
 
-Pegawai langsung mencari dan memilih kegiatan sesuai jabatan, tanpa memilih fungsi dan layanan terlebih dahulu.
-Daftar awal menampilkan 30 kegiatan; tombol Tampilkan lebih banyak tersedia.
-Klasifikasi fungsi, layanan, dan kode standar otomatis mengikuti kegiatan terpilih.
-Pencarian mencakup nama kegiatan, uraian, layanan, fungsi, output dan bukti.
-Favorit, penugasan rangkap, salin kegiatan, edit dan mode manual dipertahankan.
-Mode manual tetap membutuhkan klasifikasi fungsi karena tidak mengambil data dari master.
+1. Cari Langsung: pilihan awal, langsung ketik kegiatan sesuai jabatan.
+2. Berdasarkan Layanan: pilih layanan dari daftar sesuai jabatan, lalu pilih kegiatan. Kolom pencarian dapat mempersempit hasil dalam layanan.
+Tidak ada pemilihan fungsi di awal. Fungsi dan kode layanan mengikuti kegiatan terpilih.
+Penggantian mode membersihkan pencarian dan pilihan kegiatan agar tidak tersimpan dari mode sebelumnya, tetapi mempertahankan tanggal, volume dan keterangan yang sedang diisi.
+Favorit dan master kegiatan tetap menggunakan sumber yang sama. Mode manual tetap memiliki klasifikasi fungsi tersendiri.
+Area pencarian diperbesar, diberi bingkai hijau, judul, dan tombol mode kontras. Pada ponsel tombol mode disusun ke bawah.
 
-VALIDASI
-Lulus pemeriksaan sintaks serta uji pencarian lintas fungsi, pembatasan jabatan,
-pemilihan langsung, klasifikasi otomatis, dan validasi pilihan saat simpan.
-Belum diuji langsung melalui browser atau penyimpanan ke Supabase aktif.
+VERIFIKASI: pemeriksaan sintaks JavaScript dan uji kedua mode, daftar layanan lintas fungsi, pembatasan jabatan, pencarian dalam layanan, hasil kosong, pergantian mode, validasi kegiatan terpilih.
+Belum diuji visual melalui browser dan belum menguji penyimpanan langsung ke Supabase aktif.
